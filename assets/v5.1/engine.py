@@ -128,7 +128,7 @@ def collect(api_key, year, name):
                               "date":dt.datetime.fromtimestamp(ts,TZ).date().isoformat()})
             # Keep a few usable, varied notes rather than exposing every item.
             found.sort(key=lambda e:(bool(e["quote"] and e["note"]),not e["quoteExcerpt"],not e["noteExcerpt"],15<=len(e["note"] or e["quote"])<=85),reverse=True)
-            with lock: notes.extend(found[:(3 if kind=="thought" else 2)])
+            with lock: notes.extend(found[:(5 if kind=="thought" else 2)])
     # Prioritize notes and their metadata, then remaining covers and unfinished candidates.
     priority=list(dict.fromkeys([i for i in selected if i not in cache]))
     jobs=[("info",i) for i in priority]+[(k,i) for i in selected for k in ("thought","highlight")]
@@ -238,14 +238,14 @@ def assemble(m, plan):
     if available(e):
         quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
         if quote and note: out["p7"]={"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteExcerpt":nx,"observation":s(q.get("observation"),65)}; mark(e)
-    e=evidence(plan.get("p5"))
+    p5plan=obj(plan.get("p5")); e=evidence(p5plan.get("id") or plan.get("p5"))
     if available(e):
         quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
-        if quote or note: out["p5"]={"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteSource":source(e),"noteExcerpt":nx}; mark(e)
+        if quote or note: out["p5"]={"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteSource":source(e),"noteExcerpt":nx,"observation":s(p5plan.get("observation"),65) if note else ""}; mark(e)
     q=obj(plan.get("p2")); e=evidence(q.get("noteId"))
     if out["p2"] and available(e):
         note,nx=excerpt(e,"note",85)
-        if note: out["p2"].update(note=note,noteSource=source(e)+(" · 节选" if nx else "")); mark(e)
+        if len(note)>=8 and re.search(r"[\u4e00-\u9fffA-Za-z0-9]",note) and len(set(re.sub(r"[^\u4e00-\u9fffA-Za-z0-9]","",note)))>=4: out["p2"].update(note=note,noteSource=source(e)+(" · 节选" if nx else "")); mark(e)
     q=obj(plan.get("p6")); pair=[]
     for item in seq(q.get("books"))[:2]:
         a=obj(item); i=a.get("id"); b=ref(i)
