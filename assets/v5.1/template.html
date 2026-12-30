@@ -161,6 +161,17 @@ footer{position:absolute;bottom:30px;left:64px;right:64px;display:flex;justify-c
 #p9 .head h1{font-size:83px;line-height:1.15;margin:0 0 12px}
 #p9 .head .curator-epigraph .epigraph{font-size:30px;line-height:1.35}
 #p9 .head .epigraph-credit{font-size:22px;line-height:1.32}
+/* P5: separate response to the reader's own thoughts, never presented as the reader's words. */
+#p5.has-reader-observation .head{margin-bottom:16px}
+#p5.has-reader-observation .paper-stage{gap:34px;padding:0 0 30px;justify-content:center;min-height:0;flex:1 1 0}
+#p5.has-reader-observation .paper-stage .paper-stack{padding-block:20px}
+#p5.has-reader-observation .paper-stack .bodycopy{font-size:34px;line-height:1.35}
+#p5.has-reader-observation .paper-stack.thought .bodycopy{font-size:36px;line-height:1.35}
+#p5.has-reader-observation .paper-stack .paperhead{margin-bottom:8px;padding-bottom:6px}
+#p5.has-reader-observation .paper-stack .source{font-size:22px;line-height:1.25;margin-top:8px}
+#p5 .reader-observation{border-top:1px solid #fff9ed88;padding-top:18px;margin:0 0 28px;flex-shrink:0}
+#p5 .reader-observation-label{font-family:"Noto Sans CJK SC",sans-serif;font-weight:600;font-size:24px;line-height:1.25;opacity:.88}
+#p5 .reader-observation p{font-size:34px;line-height:1.43;margin:9px 0 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body><main id="pages"></main>
@@ -227,6 +238,7 @@ function p5(){
  const pile=(kind,label,count,content,source)=>{const x=add(stage,"article","paper-stack "+kind);const h=add(x,"div","paperhead");add(h,"span","label",label);if(Number.isFinite(count)&&count>=1)add(h,"strong","paper-count",String(count)+" 条");add(x,"p","bodycopy",content);if(source)add(x,"p","source",source);return x};
  if(q.text)pile("highlight",d.quoteExcerpt||q.excerpt?"划过的文字 · 节选":"划过的文字",d.highlightCount,q.text,d.quoteSource);
  if(n.text)pile("thought",d.noteExcerpt||n.excerpt?"写下的想法 · 节选":"写下的想法",d.thoughtCount,n.text,d.noteSource);
+ if(n.text&&d.observation){p.classList.add("has-reader-observation");const c=add(p,"div","reader-observation");add(c,"div","reader-observation-label","策展人想说");add(c,"p","",d.observation)}
 }
 function p6(){const d=DATA.p6;if(!d)return;const p=page(6);head(p,"万物之间自有回声",d,"bridgehead");const x=add(p,"div","pairs");(d.books||[]).slice(0,2).forEach(b=>{const a=add(x,"article","pair");a.append(book(b));add(a,"h3","",b.title);add(a,"p","source",b.author);if(b.detail)add(a,"p","smallcopy",b.detail)});if(d.connection)add(x,"div","bridge",d.connection);if(d.observation)add(p,"p","bridge-copy",d.observation)}
 function p7(){const d=DATA.p7;if(!d)return;const p=page(7);head(p,"书里总有些惊奇的际遇",d);const s=add(p,"div","fun-stage");if(d.quote){const x=add(s,"article","fun-source");add(x,"div","label",d.quoteExcerpt?"书中原文 · 节选":"书中原文");add(x,"p","bodycopy",d.quote);add(x,"p","source",d.quoteSource)}if(d.note){const x=add(s,"article","fun-note");add(x,"div","label",d.noteExcerpt?"你的批注 · 节选":"你的批注");add(x,"p","bodycopy",d.note)}if(d.observation)add(s,"p","fun-observation",d.observation)}
