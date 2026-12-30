@@ -177,7 +177,7 @@ READER_WISHES = {
     "W02": "愿你一直有时间读自己喜欢的书，也有心情去做自己喜欢的事。",
     "W03": "希望明年的书架上，有几本让你想起时就很高兴的书。",
     "W04": "愿你永远有对世界好奇的那一刻，也有耐心慢慢寻找答案。",
-    "W05": "希望你依然能被一句话逗笑，为一个故事感动，为一个新问题兴奋。",
+    "W05": "愿你有更多时候，只是因为喜欢，就去做一件事。",
     "W06": "愿你在新的一年，遇到许多值得花时间的人和事。",
     "W07": "希望你有读不完的好故事，也有足够多属于自己的日子。",
     "W08": "愿你依然有自己的喜欢，不必急着向谁解释。",
@@ -232,7 +232,7 @@ def assemble(m, plan):
     if available(e) and not e["quoteExcerpt"] and 0<len(e["quote"])<=75:
         out["p9"]={"date":dt.datetime.now(TZ).date().isoformat(),"quote":e["quote"],"source":source(e)}; mark(e)
     if not out["p9"]:
-        wish=READER_WISHES.get(ident(plan.get("p9")),READER_WISHES["W01"])
+        wish=READER_WISHES.get(ident(plan.get("p9")),READER_WISHES["W13"])
         out["p9"]={"date":dt.datetime.now(TZ).date().isoformat(),"quote":wish,"source":"书展策展寄语"}
     q=obj(plan.get("p7")); e=evidence(q.get("id"))
     if available(e):
