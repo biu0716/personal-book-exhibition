@@ -1,8 +1,6 @@
-# 打开我的个人书展｜v4.4 三分钟优先版
+# 打开我的个人书展｜v4.5 轻量策展版
 
-这是执行任务，不是摘要任务。只上传本文件、发送本文件的 GitHub Raw 链接并要求执行、或说「开始」，即启动；明确要求审阅、解释、修改时才执行该请求。
-
-**通过链接启动时：** 先通过平台允许的联网文件读取工具，实际完整取得 `https://raw.githubusercontent.com/biu0716/personal-book-exhibition/main/START.md` 原始 Markdown（不是 GitHub 网页摘要、搜索片段或预览）；确认末尾 `<!-- END_OF_START_V44 -->` 标记存在，且附录 A/B/C 全部存在。若可执行工具支持临时文件，直接保存所取得的原始 Markdown 到 AI 当前执行环境，将该文件的实际路径供附录程序使用，不让用户手动导入。若本次已完整取得，不重复获取。如果网址被拦截、文件不完整或工具不支持读取，简短提示下载本仓库 START.md 后上传给支持工作模式的 AI；不要假装导入成功。不得要求用户将 Key 上传至 GitHub。
+这是执行任务，不是摘要任务。只上传本文件、发送本文件的 GitHub Raw 链接并要求执行、或说「开始」即启动；明确要求审阅、解释、修改时才执行该请求。通过链接启动：用允许的联网工具实际完整读取 https://raw.githubusercontent.com/biu0716/personal-book-exhibition/main/START.md 原始 Markdown，确认末尾 END_OF_START_V45 标记及附录 A/B/C 存在；保存原始文件到 AI 的临时执行环境供程序使用。不重复读取。不完整则提示下载 START.md 再上传，不能假装执行。不得上传 Key 到 GitHub。
 
 首次仅输出：
 
@@ -22,19 +20,19 @@
 
 只接收官方 Skill API Key，绝不索取密码、Cookie 或登录票据。优先安全凭证入口，使用平台允许的临时运行时参数及知情授权，不回显 Key，不写入持久化文件、日志、交付物，不承诺删除平台日志。若用户未经必要知情确认就发送 Key，提醒撤销，不使用。不得绕过平台规则。授权后不再问确认；取得真实年度数据后直接继续。
 
-## 2｜三分钟优先：三步只执行一次
+## 2｜三分钟目标：只执行一次
 
-从授权完成计时，目标180秒：取数约45秒、策展约45秒、出图约65秒、交付约25秒。实际平台排队、模型推理和网络不受文件控制，不能保证时限。
+授权完成后从取数开始计时，目标约180秒，不保证平台排队与模型响应时间。不要逐本分析、搜索资料、下载多个版本、重建或反复校验。
 
-- **取数一次**：读取本附件真实文件路径，提取附录 A 首个 Python 代码围栏，直接调用 collect(api_key,year,name)，不要自己重写接口脚本。并发最多4、46次 API 请求、42秒软截止；原始数据处理在受支持的临时环境内，成功后暂存不含 Key 的最少素材，只复用这些数据，**禁止重建数据或重复调用 API**。若权限允许，先复用本任务已经成功采集的材料。年度主接口失败则停，次要素材缺失则省略。不虚构资料。仅向 https://i.weread.qq.com/api/agent/gateway 发送官方 Bearer Key；TLS 验证，禁止重定向。不打印原始响应。当前年度用 baseTime=0，历史年度核实 UTC+8 时间；正确区分完读和读过。未完读只采用核实的当前状态，历史年不猜测。
-- **策展一次**：只用精选、真实、可追溯的书目、划线与想法，一次写出九页内部对象，不输出分析过程、不采访、不另行查找文学题词，不要求用户提供 JSON。原文与想法分开、对应无误，节选明确标注。写出具体阅读观察，不诊断人格、不虚构经历、不输出示例数据。
-- **渲染一次**：从附件提取附录 B 固定 HTML，附录 C 已写好可用的批量程序；只填数据，不再次生成设计或九张 AI 生图。在同一个浏览器中批量输出1080×1440 PNG。工具不支持 Playwright 时只尝试一个已有等效渲染工具，不重复编写或安装环境。真实图片取得后立即交付，不等待总览、ZIP、2倍图、反复验收。**不进行第二次整套构建，不进行任何自动返工。** 局部布局有问题，只保留合格图或在交付时注明实际问题，用户之后明确要求某页修复才做局部调整。图片截图失败不重跑已完成页。运行时间超过目标就使用已经取得的真实成果，不假装完成。
+1. **程序取数**：提取附录 A 第一个 Python 围栏，直接调用 collect(api_key,year,name)。使用平台允许的临时运行时凭证，不回显 Key。4并发、最多46次请求、42秒软截止。只取4本有笔记的书，每本最多3条想法+2条划线，合计最多20条。年度真实统计、完读书架、排行与未完读自动由程序整理；年度主接口失败则停，其他缺项则省略，真实素材只采一次，不重复请求。不搜索书封，不重建。仅向官方网关发送 Bearer Key，验证 TLS、不重定向。历史年度不猜测未完读情况。
+2. **AI只做轻量策展**：只查看 compact(material) 的小型对象。保留 material 供程序内部使用。一次填写第4节短对象 plan；只选真实书目/笔记 ID、写少量有据文案，**不要转录原文、书名、统计、书封地址或重组完整九页数据**。程序 assemble(material,plan) 自动填充并验证 ID，缺项省略。原文绝不改写。开始后不再询问或输出中间 JSON。
+3. **模板直接出图**：调用附录 C 的 render(md_path,data,out_dir)，只注入 assemble 输出的对象；固定模板、同一浏览器批量输出1080×1440 PNG。一遍完成，不生成九张AI生图、不重写CSS/JS、不二次渲染、封面失败用真实书名占位。超时保留已生成真实图片，不等ZIP、总览或高清翻倍图；若已有浏览器工具不兼容，只使用一个已有等效渲染工具，不安装试错。无实际出图能力才交付明确标注的策展文案。
 
 ## 3｜九张固定展厅与文学题词
 
 固定版式见附录 B，文学题词直接写进模板（P2–P8），不由 AI 选或略去，不冒充读者本人划线。P1 保留英文展名，P9 使用真实年度书摘祝福。P2–P7 恢复此前确定的题词；P8 新增里尔克，作为未完待续的固定题词。跨语言题词采用项目节译，作品出处见模板。
 
-- P1 个人书展：真实完读书架，每页最多25本，续页展示其他核实完读书；真实年度完读数量与统计，缺项省略。
+- P1 个人书展：真实完读书架，每页最多25本，模板可展示其他已核实完读书的续页；真实年度完读数量与统计，缺项省略。
 - P2 读书时的你：年度作者/最长阅读书及具体观察或原话。排行不完整不称第一。
 - P3 年度阅读偏爱：1个主主题，2–3组书籍，具体观察。
 - P4 年度精神索引：3–4组有证据的主题，真实书封和简短解读。
@@ -46,28 +44,26 @@
 
 每页署名「策展创意与设计 © @qazwsx」，奶油纸、墨黑、砖红、档案蓝、青绿配色；用真实书封原比例。原文、书摘、批注不重复选作主展品。避免私密笔记与套话，若证据不足省略该页或元素。
 
-## 4｜内部数据契约（用户不需要参与）
+## 4｜AI 唯一需要填写的短对象（用户无需参与）
 
-顶层 demo:false、year（整数）、name（匿名空字符串）、completed（完读书数组）、completedCount（年度真实值或null）、completedComplete（布尔）、metrics:[{value,label}]（≤3项）。所有书目对象为 {title,author,cover}；来源真实 ID。cover 可使用官方 HTTPS 书封、本地缓存路径或受控 data URL，失败使用空字符串，模板自动用真实书名占位；不发送 Key，不重试封面，不另外从网上搜索，不生成假书封。不得把用户账号、Key、内部ID写入 HTML。缺可用证据的页面置 null。
-- p2:{author,authorMetric,authorBooks,longest:{title,author,cover,time},observation,note,noteSource}
-- p3:{theme,groups:[{label,books,caption}],observation}
-- p4:{groups:[{label,books,copy}]}
-- p5:{quote,quoteSource,quoteExcerpt,note,noteSource,noteExcerpt,highlightCount,thoughtCount}，计数未核实不填
-- p6:{books:[{title,author,cover,detail}],connection,observation}
-- p7:{quote,quoteSource,quoteExcerpt,note,observation}
-- p8:{books,observation}
-- p9:{date,quote,source}（yyyy-mm-dd，当前北京日期）
+只用 compact(material) 的真实 B/E ID，不手填原文、统计、作者排行、日期、封面或未完读书目。plan 结构：
 
-文案限长：P2/P3/P6观察≤65字，P3主题≤12字，P4每组≤35字，P5/P7原话优先≤85字，P6单书detail≤35字，P9完整引文优先≤75字。原文必须逐字匹配，节选不能断章取义。无需为文学题词填写 epigraph/source（模板固定），但所有真实读者引文必须准确标注来源。
+- p2: {observation,evidenceIds:[E ID],noteId:E ID}（观察最多65字，必须有笔记证据；没有可省略）
+- p3: {theme,groups:[{label,ids:[B ID],caption}],observation}（2–3组，每组1–2本，主题≤12字，观察≤65字）
+- p4: {groups:[{label,ids:[B ID],copy}]}（2–4组，短标签、35字以内说明）
+- p5: E ID（选有真实划线与想法的配对笔记，或单条真实材料）
+- p6: {books:[{id:B ID,detail}],connection,observation}（两本不同且有关联的书，每本说明≤35字，连接词≤10字，观察≤65字）
+- p7: {id:E ID,observation}（同条真实书摘和实际批注，选具体意外发现）
+- p9: E ID（选择完整、积极、≤75字且 quoteExcerpt 为 false 的真实年度书摘）
 
-取数后一次填入上述对象。直接调用附录 C render(md_path,data,out_dir)，匹配本附件真实路径；仅替换 JSON 注入标记，不修改 CSS/JS，不使用未经授权的工具。等待字体和官方封面最多约4.5秒，单次截图最多约6.5秒；无法截图时继续其他页，保留已完成文件。结构与内容作一次核对，不把轻微排版警告当作重建理由。不得声称未生成的图已完成。
+P1、P8 无需填写；P2 统计、P9 日期及书摘出处、各页封面和原文皆由程序自动填充。P5/P7/P9 选不同证据，P2 不重复；不要使用私密内容、仅凭书名猜剧情或生成用户没说过的话。缺证据直接省略对应字段或页，无需补齐。固定文学题词无需填写，也不得搜索替换或删除。只生成一次 plan，然后 data=assemble(material,plan)，立即 render；无需人工纠错循环。
 
 ## 5｜交付
 
 真实图生成后直接展示实际有的 PNG：「{署名} 的 {年份} 个人书展，正式开幕！」匿名用「你的」。有缺页、内容覆盖不全或实际问题只用一句说明，禁止为凑满而编造。用过 Key 则提醒撤销。不要返回进度长文、执行过程、总结、代码或要求用户提供额外操作。不等待非核心总览或打包。若不能生成真实海报则交付明确标注的策展文案并说明限制。
 
 ---
-原创策展创意与设计 © @qazwsx。v4.4 三分钟优先版。
+原创策展创意与设计 © @qazwsx。v4.5 轻量策展版。
 
 ## 附录 A｜现成采集程序（直接提取执行一次，不转述）
 
@@ -170,7 +166,7 @@ def collect(api_key, year, name):
         if score>0: notebook.append((score,i))
     if index.get("hasMore"): gaps.add("笔记索引仅采集首批")
     candidates=unique([i for _,i in sorted(notebook,reverse=True)]+[ident(x["book"]["bookId"]) for x in ranked]+(finished or []))
-    selected=[i for i in candidates if i in read][:5]
+    selected=[i for i in candidates if i in read][:4]
     waiting=[i for i in unique([ident(x["book"]["bookId"]) for x in ranked]+read) if finished is not None and i not in finished][:4]
     def task(t):
         kind,i=t
@@ -191,16 +187,18 @@ def collect(api_key, year, name):
                 if not number(ts) or not begin<=ts<end: continue
                 raw=x.get("markText") if kind=="highlight" else x.get("abstract")
                 thought="" if kind=="highlight" else x.get("content")
-                q=s(raw,140); n=s(thought,220)
+                q=s(raw,120); n=s(thought,120)
                 if not(q or n) or re.search(r"wrk-[A-Za-z0-9_-]{8,}",q+" "+n): continue
-                found.append({"bookId":i,"kind":kind,"quote":q,"note":n,"quoteExcerpt":len(s(raw,10000))>140,"noteExcerpt":len(s(thought,10000))>220,
+                found.append({"bookId":i,"kind":kind,"quote":q,"note":n,"quoteExcerpt":len(s(raw,10000))>120,"noteExcerpt":len(s(thought,10000))>120,
                               "date":dt.datetime.fromtimestamp(ts,TZ).date().isoformat()})
-            with lock: notes.extend(found[:24])
+            # Keep a few usable, varied notes rather than exposing every item.
+            found.sort(key=lambda e:(bool(e["quote"] and e["note"]),not e["quoteExcerpt"],not e["noteExcerpt"],15<=len(e["note"] or e["quote"])<=85),reverse=True)
+            with lock: notes.extend(found[:(3 if kind=="thought" else 2)])
     # Prioritize notes and their metadata, then remaining covers and unfinished candidates.
     priority=list(dict.fromkeys([i for i in selected if i not in cache]))
     jobs=[("info",i) for i in priority]+[(k,i) for i in selected for k in ("thought","highlight")]
-    jobs += [("info",i) for i in (finished or [])[:30] if i not in cache and i not in priority]
     jobs += [("progress",i) for i in waiting]+[("info",i) for i in waiting if i not in cache and i not in priority and i not in (finished or [])]
+    jobs += [("info",i) for i in (finished or [])[:30] if i not in cache and i not in priority]
     with cf.ThreadPoolExecutor(max_workers=4) as pool:
         # Small batches avoid queued work after deadline or rate-limit.
         for pos in range(0,len(jobs),4):
@@ -232,6 +230,73 @@ def collect(api_key, year, name):
           "completedComplete":finished is not None and all(i in cache for i in finished),
           "books":books,"evidence":evidence,"rank":{"author":s(a.get("name")),"authorMetric":s(a.get("readTime")),"longest":longest},
           "sampling":{"requests":count,"selectedNoteBooks":len(selected),"gaps":sorted(gaps),"notFullLibrary":True}}
+
+def compact(material):
+    # Only this small data object goes to the curator; no covers, raw IDs or credentials.
+    return {"books":[{k:b[k] for k in ("id","title","author","category","finished")} for b in material["books"]],
+            "evidence":material["evidence"],"rank":material["rank"]}
+
+def assemble(m, plan):
+    """Resolve input IDs against collected evidence. Never accept AI-generated quotes, books or stats."""
+    plan=obj(plan); bs={b["id"]:b for b in m["books"]}; ev={e["id"]:e for e in m["evidence"]}
+    def ref(i):
+        b=bs.get(ident(i))
+        return {k:b[k] for k in ("title","author","cover")} if b else None
+    def refs(ids,n): return [ref(i) for i in unique(seq(ids)) if ref(i)][:n]
+    def source(e):
+        b=bs[e["bookId"]]; return "《"+b["title"]+"》"+(" · "+b["author"] if b["author"] else "")
+    def excerpt(e,k,n):
+        t=e[k]; flag=e[k+"Excerpt"]
+        if len(t)<=n and not flag: return t,False
+        p=t[:n]; cut=max(p.rfind(c) for c in "。！？；")
+        return (p[:cut+1],True) if cut>=5 else ("",False)
+    def group(g,k,n):
+        out=[]
+        for a in seq(g)[:n]:
+            a=obj(a); books=refs(a.get("ids"),2); label=s(a.get("label"),12)
+            if books and label: out.append({"label":label,"books":books,k:s(a.get(k),35)})
+        return out
+    used=set()
+    def evidence(i): return ev.get(ident(i))
+    def available(e): return e and not any(t in used for t in (e["quote"],e["note"]) if t)
+    def mark(e): used.update(t for t in (e["quote"],e["note"]) if t)
+    out={"demo":False,"year":m["year"],"name":m["name"],"completed":[ref(b["id"]) for b in m["books"] if b["finished"]],
+         "completedCount":m["completedCount"],"completedComplete":m["completedComplete"],"metrics":m["metrics"][:3]}
+    out.update({f"p{i}":None for i in range(2,10)})
+    r=m["rank"]; q=obj(plan.get("p2")); longest=r["longest"]; ab=r["author"]
+    if ab or ref(longest.get("id")):
+        out["p2"]={"author":ab,"authorMetric":r["authorMetric"],"authorBooks":[ref(b["id"]) for b in m["books"] if ab and b["author"]==ab][:4],
+                  "longest":{**ref(longest["id"]),"time":longest["time"]} if ref(longest.get("id")) else None,
+                  "observation":s(q.get("observation"),65) if any(evidence(i) for i in seq(q.get("evidenceIds"))) else ""}
+    q=obj(plan.get("p3")); g=group(q.get("groups"),"caption",3)
+    if len(g)>=2: out["p3"]={"theme":s(q.get("theme"),12),"groups":g,"observation":s(q.get("observation"),65)}
+    q=obj(plan.get("p4")); g=group(q.get("groups"),"copy",4)
+    if len(g)>=2: out["p4"]={"groups":g}
+    # Reserve distinct P9, P7, P5 selections; no automatic substitute for a semantic choice.
+    e=evidence(plan.get("p9"))
+    if available(e) and not e["quoteExcerpt"] and 0<len(e["quote"])<=75:
+        out["p9"]={"date":dt.datetime.now(TZ).date().isoformat(),"quote":e["quote"],"source":source(e)}; mark(e)
+    q=obj(plan.get("p7")); e=evidence(q.get("id"))
+    if available(e):
+        quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
+        if quote and note: out["p7"]={"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteExcerpt":nx,"observation":s(q.get("observation"),65)}; mark(e)
+    e=evidence(plan.get("p5"))
+    if available(e):
+        quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
+        if quote or note: out["p5"]={"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteSource":source(e),"noteExcerpt":nx}; mark(e)
+    q=obj(plan.get("p2")); e=evidence(q.get("noteId"))
+    if out["p2"] and available(e):
+        note,nx=excerpt(e,"note",85)
+        if note: out["p2"].update(note=note,noteSource=source(e)+(" · 节选" if nx else "")); mark(e)
+    q=obj(plan.get("p6")); pair=[]
+    for item in seq(q.get("books"))[:2]:
+        a=obj(item); i=a.get("id"); b=ref(i)
+        if b and not any(x[0]==i for x in pair): pair.append((i,{**b,"detail":s(a.get("detail"),35)}))
+    if len(pair)==2 and s(q.get("connection"),10) and s(q.get("observation"),65):
+        out["p6"]={"books":[x[1] for x in pair],"connection":s(q.get("connection"),10),"observation":s(q.get("observation"),65)}
+    pending=[ref(b["id"]) for b in m["books"] if b["unfinished"] and not b["finished"]][:4]
+    if pending: out["p8"]={"books":pending}
+    return out
 ```
 
 ## 附录 B｜固定视觉模板
@@ -422,7 +487,7 @@ function p5(){
  if(n.text)pile("thought",d.noteExcerpt||n.excerpt?"写下的想法 · 节选":"写下的想法",d.thoughtCount,n.text,d.noteSource);
 }
 function p6(){const d=DATA.p6;if(!d)return;const p=page(6);head(p,"书与书之间",d,"bridgehead");const x=add(p,"div","pairs");(d.books||[]).slice(0,2).forEach(b=>{const a=add(x,"article","pair");a.append(book(b));add(a,"h3","",b.title);add(a,"p","source",b.author);if(b.detail)add(a,"p","smallcopy",b.detail)});if(d.connection)add(x,"div","bridge",d.connection);if(d.observation)add(p,"p","bridge-copy",d.observation)}
-function p7(){const d=DATA.p7;if(!d)return;const p=page(7);head(p,"读书时的意外发现",d);const s=add(p,"div","fun-stage");if(d.quote){const x=add(s,"article","fun-source");add(x,"div","label",d.quoteExcerpt?"书中原文 · 节选":"书中原文");add(x,"p","bodycopy",d.quote);add(x,"p","source",d.quoteSource)}if(d.note){const x=add(s,"article","fun-note");add(x,"div","label","你的批注");add(x,"p","bodycopy",d.note)}if(d.observation)add(s,"p","fun-observation",d.observation)}
+function p7(){const d=DATA.p7;if(!d)return;const p=page(7);head(p,"读书时的意外发现",d);const s=add(p,"div","fun-stage");if(d.quote){const x=add(s,"article","fun-source");add(x,"div","label",d.quoteExcerpt?"书中原文 · 节选":"书中原文");add(x,"p","bodycopy",d.quote);add(x,"p","source",d.quoteSource)}if(d.note){const x=add(s,"article","fun-note");add(x,"div","label",d.noteExcerpt?"你的批注 · 节选":"你的批注");add(x,"p","bodycopy",d.note)}if(d.observation)add(s,"p","fun-observation",d.observation)}
 function p8(){const d=DATA.p8;if(!d?.books?.length)return;const p=page(8);head(p,"未完待续…");const g=add(p,"div","shelves");const n=Math.min(d.books.length,6);g.style.setProperty("--cols",n===4?2:n<=2?n:3);g.style.setProperty("--rows",n<=3?1:2);d.books.slice(0,6).forEach(b=>{const x=add(g,"article","shelf-book");add(x,"div","ribbon");x.append(book(b));add(x,"p","bookcaption",b.title)});if(d.observation)add(p,"p","unfinished-copy",d.observation)}
 function p9(){const d=DATA.p9;if(!d?.quote)return;const p=page(9,"dark");add(p,"h1","p9-title","送给你的祝福");const dt=new Date(d.date+"T12:00:00+08:00");const fmt=(a)=>new Intl.DateTimeFormat("zh-CN",{...a,timeZone:"Asia/Shanghai"}).format(dt);const c=add(p,"div","calendar");const top=add(c,"div","date-top");add(top,"span","",d.date.slice(0,4));add(top,"span","",fmt({month:"long"}));add(c,"div","day",String(+d.date.slice(8,10)));add(c,"div","weekday",fmt({weekday:"long"}));add(c,"p","dedication-quote",d.quote);add(c,"p","dedication-source",d.source)}
 
@@ -430,8 +495,7 @@ function p9(){const d=DATA.p9;if(!d?.quote)return;const p=page(9,"dark");add(p,"
 const renderedPages=Array.from(document.querySelectorAll(".page"));
 renderedPages.forEach((p,i)=>{const f=p.querySelector("footer");if(f&&f.lastElementChild)f.lastElementChild.textContent=String(i+1).padStart(2,"0")+" / "+String(renderedPages.length).padStart(2,"0")});
 /* Optional programmatic overflow diagnostics, after real browser text layout.
-   Before actual export, inspect all pages and correct every warning; this is
-   supplementary and cannot replace mobile-size visual inspection. */
+   Record warnings once; never rebuild or rerender automatically. */
 window.exhibitionLayoutCheck=()=>Array.from(document.querySelectorAll(".page")).flatMap(p=>{const r=p.getBoundingClientRect(),issues=[];for(const e of p.querySelectorAll("h1,h2,h3,p,blockquote,.source,.label,.bookcaption,.volume-title")){const b=e.getBoundingClientRect();if(e.scrollWidth>e.clientWidth+2||b.right>r.right-12||b.bottom>r.bottom-70||b.left<r.left+12)issues.push({page:p.id,text:e.textContent.slice(0,70)})}if(p.scrollHeight>p.clientHeight+1)issues.push({page:p.id,reason:"page overflow"});return issues});
 
 const qs=new URLSearchParams(location.search);if(qs.has("atlas"))document.body.classList.add("atlas");if(qs.has("page")){document.body.classList.add("single");const target=qs.get("page");document.querySelectorAll(".page").forEach(x=>{if(x.id!=="p"+target)x.remove()})}
@@ -495,4 +559,4 @@ def render(md_path, data, out_dir, browser_executable=None):
 
 **现在执行，不总结。** 未取得署名第一轮只说开头固定两句；已完成署名进入授权，合法授权后直接取数与生成。若用户明确要求审阅修改，则响应其请求。
 
-<!-- END_OF_START_V44 -->
+<!-- END_OF_START_V45 -->
