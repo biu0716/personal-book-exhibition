@@ -44,10 +44,22 @@ def cover(v):
             return v
     except (TypeError,ValueError): pass
     return ""
+def display_title(v):
+    # Strip only explicit trailing promotional parentheticals; retain subtitles, volumes and editions.
+    t=s(v)
+    while True:
+        m=re.search(r"[（(]([^（）()]+)[）)]\s*$",t)
+        if not m: break
+        suffix=m.group(1).strip()
+        promotion=(re.search(r"(?:主演|领衔主演|热播|热映|影视化|影视剧|电视剧|电影|网剧|动画).{0,30}(?:原著|改编|同名|热播|热映)|(?:同名|热播|热映).{0,30}(?:电视剧|电影|网剧|影视剧|动画)|(?:推荐|畅销|限时|特价|重磅上市|全网热销|豆瓣高分)$",suffix)
+                   or re.fullmatch(r"[^：:，,]{1,40}(?:作品系列|作品丛书|文集系列)",suffix))
+        if not promotion or not t[:m.start()].strip(): break
+        t=t[:m.start()].rstrip()
+    return t
 def book(v):
     v=obj(v)
     if not s(v.get("title")): return None
-    return {"title":s(v.get("title")),"author":s(v.get("author")),"cover":cover(v.get("cover")),"category":s(v.get("category") or v.get("categoryTitle"),60)}
+    return {"title":display_title(v.get("title")),"author":s(v.get("author")),"cover":cover(v.get("cover")),"category":s(v.get("category") or v.get("categoryTitle"),60)}
 class Fault(Exception): pass
 
 def collect(api_key, year, name):
@@ -213,22 +225,40 @@ def assemble(m, plan):
     if len(g)>=2: out["p4"]={"groups":g}
     # Fixed closing dedication; the model cannot override it.
     out["p9"]={"date":dt.datetime.now(TZ).date().isoformat(),"quote":CLOSING_QUOTE,"source":CLOSING_SOURCE}
-    q=obj(plan.get("p7")); e=evidence(q.get("id"))
-    if available(e):
-        quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
-        if quote and note: out["p7"]={"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteExcerpt":nx,"observation":s(q.get("observation"),65)}; mark(e)
-    p5plan=obj(plan.get("p5")); e=evidence(p5plan.get("id") or plan.get("p5"))
-    if available(e):
-        quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
-        if quote or note: out["p5"]={"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteSource":source(e),"noteExcerpt":nx,"observation":s(p5plan.get("observation"),65) if note else ""}; mark(e)
+    # Only use curator-approved candidates; never substitute a private/unreviewed note.
+    def candidates(page,require_pair):
+        q=obj(plan.get(page)); options=[q]+seq(q.get("alternatives"))[:2]
+        if not q and isinstance(plan.get(page),str): options=[{"id":plan[page]}]
+        result=[]
+        for option in options:
+            option=obj(option); e=evidence(option.get("id"))
+            if not e: continue
+            quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
+            if (quote and note) or (not require_pair and (quote or note)):
+                result.append((e,{"quote":quote,"quoteSource":source(e),"quoteExcerpt":qx,"note":note,"noteSource":source(e),"noteExcerpt":nx,"observation":s(option.get("observation"),65) if note else ""}))
+        return result
+    p7=candidates("p7",True); p5=candidates("p5",False)
+    def distinct(a,b):
+        return not ({t for t in (a["quote"],a["note"]) if t} & {t for t in (b["quote"],b["note"]) if t})
+    match=next(((x,y) for x in p7 for y in p5 if distinct(x[0],y[0])),None)
+    if match:
+        for page,(e,payload) in zip(("p7","p5"),match):
+            out[page]=payload; mark(e)
+    elif p7:
+        e,payload=p7[0]; out["p7"]=payload; mark(e)
+    elif p5:
+        e,payload=p5[0]; out["p5"]=payload; mark(e)
     q=obj(plan.get("p2")); e=evidence(q.get("noteId"))
     if out["p2"] and available(e):
         note,nx=excerpt(e,"note",85)
         if len(note)>=8 and re.search(r"[\u4e00-\u9fffA-Za-z0-9]",note) and len(set(re.sub(r"[^\u4e00-\u9fffA-Za-z0-9]","",note)))>=4: out["p2"].update(note=note,noteSource=source(e)+(" · 节选" if nx else "")); mark(e)
     q=obj(plan.get("p6")); pair=[]
     for item in seq(q.get("books"))[:2]:
-        a=obj(item); i=a.get("id"); b=ref(i)
-        if b and not any(x[0]==i for x in pair): pair.append((i,{**b,"detail":s(a.get("detail"),35)}))
+        a=obj(item); i=ident(a.get("id")); b=ref(i)
+        evidence_ids=unique(seq(a.get("evidenceIds")))
+        supported=any(evidence(j) and evidence(j)["bookId"]==i for j in evidence_ids)
+        detail=s(a.get("detail"),35)
+        if b and supported and detail and not any(x[0]==i for x in pair): pair.append((i,{**b,"detail":detail}))
     if len(pair)==2 and s(q.get("connection"),10) and s(q.get("observation"),65):
         out["p6"]={"books":[x[1] for x in pair],"connection":s(q.get("connection"),10),"observation":s(q.get("observation"),65)}
     pending=[ref(b["id"]) for b in m["books"] if b["unfinished"] and not b["finished"]][:4]
