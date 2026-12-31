@@ -171,28 +171,12 @@ def compact(material):
     return {"books":[{k:b[k] for k in ("id","title","author","category","finished")} for b in material["books"]],
             "evidence":material["evidence"],"rank":material["rank"]}
 
-# Original exhibition dedications; never presented as a book quotation.
-READER_WISHES = {
-    "W01": "希望新的一年，你依然有喜欢的书、想见的人，和迫不及待想弄明白的事情。",
-    "W02": "愿你一直有时间读自己喜欢的书，也有心情去做自己喜欢的事。",
-    "W03": "希望明年的书架上，有几本让你想起时就很高兴的书。",
-    "W04": "愿你永远有对世界好奇的那一刻，也有耐心慢慢寻找答案。",
-    "W05": "愿你有更多时候，只是因为喜欢，就去做一件事。",
-    "W06": "愿你在新的一年，遇到许多值得花时间的人和事。",
-    "W07": "希望你有读不完的好故事，也有足够多属于自己的日子。",
-    "W08": "愿你依然有自己的喜欢，不必急着向谁解释。",
-    "W09": "希望明年有很多个普通的日子，因为一页书、一句话而变得很有意思。",
-    "W10": "愿你在那些很忙的日子里，也能有一小段只属于自己的时间。",
-    "W11": "希望你一直有兴致去看看没见过的世界，听听没听过的故事。",
-    "W12": "愿每一年都能遇到让你舍不得读完的书。",
-    "W13": "祝你越来越喜欢自己的生活，而不只是越来越擅长应付它。",
-    "W14": "我希望未来有更多的人愿意慢慢认识你，而不是急于概括你。",
-    "W15": "你不需要通过完成某种任务，来获得享受生活的资格。",
-    "W16": "愿你仍会为了一个问题停下来，想知道事情为什么会是这样。"
-}
+# Fixed closing dedication supplied by the exhibition designer.
+CLOSING_QUOTE = "完全不需要着急。只要你愿意，在你前方展开的书页会一直这样向前方展开下去。"
+CLOSING_SOURCE = "——《书怎么读都有趣》 青山南 Aoyama Minami"
 
 def assemble(m, plan):
-    """Resolve real evidence IDs; W IDs resolve only to approved original dedications."""
+    """Resolve real evidence IDs and supply the fixed closing dedication."""
     plan=obj(plan); bs={b["id"]:b for b in m["books"]}; ev={e["id"]:e for e in m["evidence"]}
     def ref(i):
         b=bs.get(ident(i))
@@ -227,13 +211,8 @@ def assemble(m, plan):
     if len(g)>=2: out["p3"]={"theme":s(q.get("theme"),12),"groups":g,"observation":s(q.get("observation"),65)}
     q=obj(plan.get("p4")); g=group(q.get("groups"),"copy",4)
     if len(g)>=2: out["p4"]={"groups":g}
-    # Reserve distinct P9, P7, P5 selections; no automatic substitute for a semantic choice.
-    e=evidence(plan.get("p9"))
-    if available(e) and not e["quoteExcerpt"] and 0<len(e["quote"])<=75:
-        out["p9"]={"date":dt.datetime.now(TZ).date().isoformat(),"quote":e["quote"],"source":source(e)}; mark(e)
-    if not out["p9"]:
-        wish=READER_WISHES.get(ident(plan.get("p9")),READER_WISHES["W13"])
-        out["p9"]={"date":dt.datetime.now(TZ).date().isoformat(),"quote":wish,"source":"书展策展寄语"}
+    # Fixed closing dedication; the model cannot override it.
+    out["p9"]={"date":dt.datetime.now(TZ).date().isoformat(),"quote":CLOSING_QUOTE,"source":CLOSING_SOURCE}
     q=obj(plan.get("p7")); e=evidence(q.get("id"))
     if available(e):
         quote,qx=excerpt(e,"quote",85); note,nx=excerpt(e,"note",85)
